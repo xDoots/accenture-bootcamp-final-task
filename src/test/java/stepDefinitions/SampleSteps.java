@@ -5,9 +5,12 @@ import cucumber.api.java.en.Given;
 import cucumber.api.java.en.Then;
 import cucumber.api.java.en.When;
 import org.openqa.selenium.By;
+import org.openqa.selenium.StaleElementReferenceException;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
+import org.openqa.selenium.support.ui.WebDriverWait;
 
+import java.time.Duration;
 import java.util.List;
 import java.util.Map;
 
@@ -23,7 +26,17 @@ public class SampleSteps {
 
     @Given("^I am on the home page$")
     public void iAmOnTheHomePage() throws Throwable {
-        driver.get("https://kristinek.github.io/site");
+        driver.get("https://demowebshop.tricentis.com/");
+    }
+
+    @And("^I am logged in$")
+    public void iAmLoggedIn() throws Throwable {
+        driver.get("https://demowebshop.tricentis.com/login");
+        driver.findElement(By.id("Email")).clear();
+        driver.findElement(By.id("Email")).sendKeys("artis@test.lv");
+        driver.findElement(By.id("Password")).clear();
+        driver.findElement(By.id("Password")).sendKeys("testpass");
+        driver.findElement(By.cssSelector(".login-button")).click();
     }
 
     @Then("^I should see home page header$")
@@ -100,4 +113,56 @@ public class SampleSteps {
     public void iAmOnActionPage() {
         driver.get("https://kristinek.github.io/site/examples/actions");
     }
+
+
+    // footer
+    @When("^I click footer link: \"([^\"]*)\"$")
+    public void iClickFooterLink(String link) throws Throwable {
+        driver.findElement(By.xpath("//div[@class='footer']//a[text()='"+link+"']")).click();
+    }
+
+    @Then("^I am navigated to correct page: \"([^\"]*)\"$")
+    public void iAmNavigatedToCorrectPage(String url) throws Throwable {
+        String currentUrl = driver.getCurrentUrl();
+        Thread.sleep(2000);
+        assertEquals(url, currentUrl);
+    }
+
+    @Then("^I am navigated to correct page in new tab: \"([^\"]*)\"$")
+    public void iAmNavigatedToCorrectPageInNewTab(String url) throws Throwable {
+        Thread.sleep(1000);
+        String originalHandle = driver.getWindowHandle();
+        for (String handle : driver.getWindowHandles()) {
+            if (!handle.equals(originalHandle)) {
+                driver.switchTo().window(handle);
+                break;
+            }
+        }
+        String currentUrl = driver.getCurrentUrl();
+        assertEquals(url, currentUrl);
+    }
+//    WebElement footerLink = driver.findElement(
+//            By.xpath("//div[@class='footer']//a[text()='" + linkText + "']"));
+//
+//    String originalWindow = driver.getWindowHandle();
+//    Set<String> existingWindows = driver.getWindowHandles();
+//
+//    footerLink.click(); // may open a new tab
+//
+//    // Wait for new tab to appear
+//    WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(5));
+//    wait.until(d -> d.getWindowHandles().size() > existingWindows.size());
+//
+//    // Switch to the new tab
+//    Set<String> allWindows = driver.getWindowHandles();
+//    allWindows.removeAll(existingWindows);
+//    String newTab = allWindows.iterator().next();
+//    driver.switchTo().window(newTab);
+//
+//    // Perform your assertions
+//    System.out.println("Current URL: " + driver.getCurrentUrl());
+//
+//    // Optional: close new tab and return
+//    driver.close();
+//    driver.switchTo().window(originalWindow);
 }
