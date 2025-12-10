@@ -124,7 +124,7 @@ public class SampleSteps {
     @Then("^I am navigated to correct page: \"([^\"]*)\"$")
     public void iAmNavigatedToCorrectPage(String url) throws Throwable {
         String currentUrl = driver.getCurrentUrl();
-        Thread.sleep(2000);
+        Thread.sleep(1000);
         assertEquals(url, currentUrl);
     }
 
@@ -141,28 +141,14 @@ public class SampleSteps {
         String currentUrl = driver.getCurrentUrl();
         assertEquals(url, currentUrl);
     }
-//    WebElement footerLink = driver.findElement(
-//            By.xpath("//div[@class='footer']//a[text()='" + linkText + "']"));
-//
-//    String originalWindow = driver.getWindowHandle();
-//    Set<String> existingWindows = driver.getWindowHandles();
-//
-//    footerLink.click(); // may open a new tab
-//
-//    // Wait for new tab to appear
-//    WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(5));
-//    wait.until(d -> d.getWindowHandles().size() > existingWindows.size());
-//
-//    // Switch to the new tab
-//    Set<String> allWindows = driver.getWindowHandles();
-//    allWindows.removeAll(existingWindows);
-//    String newTab = allWindows.iterator().next();
-//    driver.switchTo().window(newTab);
-//
-//    // Perform your assertions
-//    System.out.println("Current URL: " + driver.getCurrentUrl());
-//
-//    // Optional: close new tab and return
-//    driver.close();
-//    driver.switchTo().window(originalWindow);
+
+    @When("I navigate to page: \"([^\"]*)\"")
+    public void iNavigateToPage(String pageurl) throws Throwable {
+        driver.get(pageurl);
+    }
+
+    @Then("^I can see footer section$")
+    public void iCanSeeFooterSection() {
+        assertTrue(driver.findElement(By.xpath("//div[@class='footer']")).isDisplayed());
+    }
 }

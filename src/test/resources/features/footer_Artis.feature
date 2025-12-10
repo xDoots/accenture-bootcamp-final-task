@@ -1,11 +1,28 @@
 Feature: Footer section
   I want to test that footer is visible on all pages, and that each footer link works correctly
 
-  Scenario Outline: footer links navigation
+  Background:
     Given I am logged in
-    And I am on the home page
+
+    # Check footer visibility on various sections of the website
+  Scenario Outline: footer is visible
+    When I navigate to page: "<pageurl>"
+    Then I can see footer section
+
+    Examples:
+      | pageurl                                            |
+      | https://demowebshop.tricentis.com/                 |
+      | https://demowebshop.tricentis.com/books            |
+      | https://demowebshop.tricentis.com/tricentis        |
+      | https://demowebshop.tricentis.com/register         |
+      | https://demowebshop.tricentis.com/login            |
+      | https://demowebshop.tricentis.com/passwordrecovery |
+
+    # Check footer link functionality, and footer visibility on the reached pages
+  Scenario Outline: footer links navigation
     When I click footer link: "<link>"
     Then I am navigated to correct page: "<websiteurl>"
+    And I can see footer section
 
     Examples:
       | link                     | websiteurl                                               |
@@ -29,10 +46,8 @@ Feature: Footer section
 
     # Social media links open in a new tab
   Scenario Outline: footer links navigation in new tab
-    Given I am logged in
-    And I am on the home page
     When I click footer link: "<link>"
-    Then I am navigated to correct page in new tab: "<website>"
+    Then I am navigated to correct page in new tab: "<websiteurl>"
 
     # Issues:
     # RSS leads to broken page
@@ -40,17 +55,9 @@ Feature: Footer section
     # Google+ is discontinued
     @bug
     Examples:
-      | link     | website                                      |
+      | link     | websiteurl                                   |
       | Facebook | https://www.facebook.com/nopCommerce         |
       | Twitter  | https://x.com/nopCommerce                    |
       | RSS      | https://demowebshop.tricentis.com/news/rss/1 |
       | YouTube  | https://www.youtube.com/user/nopCommerce     |
       | Google+  | https://plus.google.com/+nopcommerce         |
-
-
-  Scenario: footer is visible
-    Given I am on enter a number page
-    When I enter number: 72
-    And I click submit
-    Then I see popup message: "Square root of 72 is 8.49"
-    And I don't see error message
