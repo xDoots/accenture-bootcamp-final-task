@@ -13,8 +13,7 @@ import java.time.Duration;
 import java.util.List;
 import java.util.Map;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertTrue;
+import static org.junit.Assert.*;
 
 public class SampleSteps {
     private WebDriver driver;
@@ -245,5 +244,76 @@ public class SampleSteps {
         driver.findElement(By.xpath("//label[.='"+answer+"']")).click();
     }
 
+    @When("^I visit product page: \"([^\"]*)\"$")
+    public void iVisitProductPage(String productUrl) {
+        driver.get(productUrl);
+    }
 
+    @Then("^I see product \"([^\"]*)\" in recently viewed products on homepage")
+    public void iSeeProductInRecentOnHomepage(String productName) {
+        driver.get("https://demowebshop.tricentis.com/");
+        List<WebElement> recentProducts = driver.findElements(By.cssSelector(".product-name"));
+        boolean productIsInList = false;
+
+        for (WebElement product : recentProducts) {
+            if (product.getText().equals(productName)) {
+                productIsInList = true;
+                break;
+            }
+        }
+        assertTrue(productIsInList);
+    }
+
+    @Then("^I see product \"([^\"]*)\" in recently viewed products page")
+    public void iSeeProductInRecentOnRecentlyViewedPage(String productName) {
+        driver.get("https://demowebshop.tricentis.com/recentlyviewedproducts");
+        List<WebElement> recentProducts = driver.findElements(By.cssSelector(".product-title"));
+        boolean productIsInList = false;
+
+        for (WebElement product : recentProducts) {
+            if (product.getText().equals(productName)) {
+                productIsInList = true;
+                break;
+            }
+        }
+        assertTrue(productIsInList);
+    }
+
+    @Then("^I don't see product \"([^\"]*)\" in recently viewed products on homepage")
+    public void iDontSeeProductInRecentOnHomepage(String productName) {
+        driver.get("https://demowebshop.tricentis.com/");
+        List<WebElement> recentProducts = driver.findElements(By.cssSelector(".product-name"));
+        boolean productIsInList = false;
+
+        for (WebElement product : recentProducts) {
+            if (product.getText().equals(productName)) {
+                productIsInList = true;
+                break;
+            }
+        }
+        assertFalse(productIsInList);
+    }
+
+    @Then("^I don't see product \"([^\"]*)\" in recently viewed products page")
+    public void iDontSeeProductInRecentOnRecentlyViewedPage(String productName) {
+        driver.get("https://demowebshop.tricentis.com/recentlyviewedproducts");
+        List<WebElement> recentProducts = driver.findElements(By.cssSelector(".product-title"));
+        boolean productIsInList = false;
+
+        for (WebElement product : recentProducts) {
+            if (product.getText().equals(productName)) {
+                productIsInList = true;
+                break;
+            }
+        }
+        assertFalse(productIsInList);
+    }
+
+    @When("^I visit 4 different product pages$")
+    public void iVisitDifferentProductPages() {
+        driver.get("https://demowebshop.tricentis.com/desktop-pc");
+        driver.get("https://demowebshop.tricentis.com/camcorder");
+        driver.get("https://demowebshop.tricentis.com/casual-belt");
+        driver.get("https://demowebshop.tricentis.com/album-3");
+    }
 }

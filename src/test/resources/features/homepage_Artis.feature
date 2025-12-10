@@ -37,3 +37,27 @@ Feature: Home page
     When I click vote answer: "Excellent"
     And I click vote button
     Then I see vote results
+
+  # Recently viewed products section
+  Scenario Outline: product visible in recently viewed products
+    When I visit product page: "<producturl>"
+    Then I see product "<product>" in recently viewed products on homepage
+    And I see product "<product>" in recently viewed products page
+
+    Examples:
+      | product               | producturl                                              |
+      | Fiction               | https://demowebshop.tricentis.com/fiction               |
+      | Elite Desktop PC      | https://demowebshop.tricentis.com/desktop-pc            |
+      | Camcorder             | https://demowebshop.tricentis.com/camcorder             |
+      | Casual Golf Belt      | https://demowebshop.tricentis.com/casual-belt           |
+      | 3rd Album             | https://demowebshop.tricentis.com/album-3               |
+      | Diamond Pave Earrings | https://demowebshop.tricentis.com/diamond-pave-earrings |
+      | $5 Virtual Gift Card  | https://demowebshop.tricentis.com/5-virtual-gift-card   |
+
+    Scenario: recently viewed products capacity
+      Given I visit product page: "https://demowebshop.tricentis.com/fiction"
+      And I see product "Fiction" in recently viewed products on homepage
+      And I see product "Fiction" in recently viewed products page
+      When I visit 4 different product pages
+      Then I don't see product "Fiction" in recently viewed products on homepage
+      And I don't see product "Fiction" in recently viewed products page
