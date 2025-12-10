@@ -4,12 +4,11 @@ import cucumber.api.java.en.And;
 import cucumber.api.java.en.Given;
 import cucumber.api.java.en.Then;
 import cucumber.api.java.en.When;
-import org.openqa.selenium.By;
-import org.openqa.selenium.StaleElementReferenceException;
-import org.openqa.selenium.WebDriver;
-import org.openqa.selenium.WebElement;
+import org.openqa.selenium.*;
+import org.openqa.selenium.support.ui.ExpectedConditions;
 import org.openqa.selenium.support.ui.WebDriverWait;
 
+import java.security.SecureRandom;
 import java.time.Duration;
 import java.util.List;
 import java.util.Map;
@@ -24,16 +23,51 @@ public class SampleSteps {
         this.driver = Hooks.driver;
     }
 
+    private String randomGenerator(int length) {
+        String chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
+        SecureRandom random = new SecureRandom();
+        StringBuilder sb = new StringBuilder();
+
+        for (int i = 0; i < length; i++) {
+            int index = random.nextInt(chars.length());
+            sb.append(chars.charAt(index));
+        }
+        return sb.toString();
+    }
+
     @Given("^I am on the home page$")
     public void iAmOnTheHomePage() throws Throwable {
         driver.get("https://demowebshop.tricentis.com/");
     }
 
+    @And("^I am logged in new user$")
+    public void iAmLoggedInNewUser() throws Throwable {
+        // creating new user is necessary for some tests to run properly
+        String firstName = randomGenerator(10);
+        String lastName = randomGenerator(10);
+        String email = randomGenerator(10) + "@test.lv";
+        String password = randomGenerator(10);
+
+        driver.get("https://demowebshop.tricentis.com/register");
+        driver.findElement(By.id("FirstName")).clear();
+        driver.findElement(By.id("FirstName")).sendKeys(firstName);
+        driver.findElement(By.id("LastName")).clear();
+        driver.findElement(By.id("LastName")).sendKeys(lastName);
+        driver.findElement(By.id("Email")).clear();
+        driver.findElement(By.id("Email")).sendKeys(email);
+        driver.findElement(By.id("Password")).clear();
+        driver.findElement(By.id("Password")).sendKeys(password);
+        driver.findElement(By.id("ConfirmPassword")).clear();
+        driver.findElement(By.id("ConfirmPassword")).sendKeys(password);
+        driver.findElement(By.id("register-button")).click();
+    }
+
     @And("^I am logged in$")
     public void iAmLoggedIn() throws Throwable {
+        // log into premade user
         driver.get("https://demowebshop.tricentis.com/login");
         driver.findElement(By.id("Email")).clear();
-        driver.findElement(By.id("Email")).sendKeys("artis@test.lv");
+        driver.findElement(By.id("Email")).sendKeys("artis@test1.lv");
         driver.findElement(By.id("Password")).clear();
         driver.findElement(By.id("Password")).sendKeys("testpass");
         driver.findElement(By.cssSelector(".login-button")).click();
@@ -124,7 +158,7 @@ public class SampleSteps {
     @Then("^I am navigated to correct page: \"([^\"]*)\"$")
     public void iAmNavigatedToCorrectPage(String url) throws Throwable {
         String currentUrl = driver.getCurrentUrl();
-        Thread.sleep(1000);
+        //Thread.sleep(1000);
         assertEquals(url, currentUrl);
     }
 
@@ -151,4 +185,65 @@ public class SampleSteps {
     public void iCanSeeFooterSection() {
         assertTrue(driver.findElement(By.xpath("//div[@class='footer']")).isDisplayed());
     }
+
+    @When("I click subscribe button$")
+    public void iClickSubscribeButton() {
+        driver.findElement(By.id("newsletter-subscribe-button")).click();
+    }
+
+    @Then("I see result message: \"([^\"]*)\"$")
+    public void iSeeResultMessage(String expectedMessage) throws Throwable {
+        WebDriverWait wait = new WebDriverWait(driver, 5);
+
+        WebElement actualMessage = wait.until(ExpectedConditions.visibilityOfElementLocated(By.id("newsletter-result-block")));
+        wait.until(ExpectedConditions.textToBePresentInElement(actualMessage, expectedMessage));
+
+        assertTrue(actualMessage.isDisplayed());
+        assertEquals(expectedMessage, actualMessage.getText());
+    }
+
+    @Then("I enter subscription email: \"([^\"]*)\"$")
+    public void iEnterSubscriptionEmail(String email) throws Throwable {
+        driver.findElement(By.id("newsletter-email")).clear();
+        driver.findElement(By.id("newsletter-email")).sendKeys(email);
+    }
+
+    @When("^I click vote button$")
+    public void iClickVoteButton() {
+        driver.findElement(By.id("vote-poll-1")).click();
+    }
+
+    @Then("^I see vote popup error message: \"([^\"]*)\"$")
+    public void iSeeVotePopupErrorMessage(String expectedMessage) {
+        Alert alert = driver.switchTo().alert();
+        String actualMessage = alert.getText();
+        assertEquals(expectedMessage, actualMessage);
+    }
+
+    @Then("^I see vote error message: \"([^\"]*)\"$")
+    public void iSeeVoteErrorMessage(String expectedMessage) {
+        WebDriverWait wait = new WebDriverWait(driver, 5);
+
+        WebElement actualMessage = wait.until(ExpectedConditions.visibilityOfElementLocated(By.id("block-poll-vote-error-1")));
+        wait.until(ExpectedConditions.textToBePresentInElement(actualMessage, expectedMessage));
+
+        assertTrue(actualMessage.isDisplayed());
+        assertEquals(expectedMessage, actualMessage.getText());
+    }
+
+    @Then("^I see vote results$")
+    public void iSeeVoteResults() {
+        WebDriverWait wait = new WebDriverWait(driver, 5);
+
+        WebElement voteResults = wait.until(ExpectedConditions.visibilityOfElementLocated(By.cssSelector(".poll-results")));
+        assertTrue(voteResults.isDisplayed());
+    }
+
+
+    @When("^I click vote answer: \"([^\"]*)\"$")
+    public void iClickVoteAnswer(String answer) {
+        driver.findElement(By.xpath("//label[.='"+answer+"']")).click();
+    }
+
+
 }

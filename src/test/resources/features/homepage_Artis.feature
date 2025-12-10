@@ -1,0 +1,39 @@
+Feature: Home page
+  I want to check that elements on home page are visible and work correctly
+
+  # Check newsletter subscription functionality
+  Scenario: newsletter empty input field
+    Given I am on the home page
+    When I click subscribe button
+    Then I see result message: "Enter valid email"
+
+  Scenario: newsletter invalid email input
+    Given I am on the home page
+    When I enter subscription email: "abcd"
+    And I click subscribe button
+    Then I see result message: "Enter valid email"
+
+  Scenario: newsletter valid email input
+    Given I am on the home page
+    When I enter subscription email: "artis@test.lv"
+    And I click subscribe button
+    Then I see result message: "Thank you for signing up! A verification email has been sent. We appreciate your interest."
+
+  # Check community poll functionality
+  Scenario: community poll voting without selecting an answer
+    Given I am on the home page
+    When I click vote button
+    Then I see vote popup error message: "Please select an answer"
+
+  Scenario: community poll voting without logging in
+    Given I am on the home page
+    When I click vote answer: "Excellent"
+    And I click vote button
+    Then I see vote error message: "Only registered users can vote."
+
+  Scenario: community poll voting after logging in
+    Given I am logged in new user
+    And I am on the home page
+    When I click vote answer: "Excellent"
+    And I click vote button
+    Then I see vote results
