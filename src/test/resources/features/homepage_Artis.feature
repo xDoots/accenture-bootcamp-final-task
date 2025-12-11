@@ -73,6 +73,31 @@ Feature: Home page
   @bug
   Scenario: featured products add to cart
     Given I am on the home page
-    When I click on add to cart button for "$25 Virtual Gift Card"
-    Then I see product "$25 Virtual Gift Card" in shopping cart
+    When I click on add to cart button for "Simple Computer"
+    Then I see product "Simple Computer" in shopping cart
 
+  # Item carousel tests
+  Scenario: item carousel rotation stops on hover
+    Given I am on the home page
+    And Carousel item rotates
+    When I hover cursor over carousel
+    Then Carousel item doesn't rotate
+
+  Scenario: item carousel rotation resumes after stopping hover
+    Given I am on the home page
+    And I hover cursor over carousel
+    And Carousel item doesn't rotate
+    When I move cursor away from carousel
+    Then Carousel item rotates
+
+  Scenario Outline: item carousel navigation buttons
+    Given I am on the home page
+    And I see active carousel item
+    When I click carousel button: "<button>"
+    Then Carousel item changes
+
+    Examples:
+    | button |
+    | nivo-control |
+    | nivo-prevNav |
+    | nivo-nextNav |

@@ -5,20 +5,19 @@ import cucumber.api.java.en.Given;
 import cucumber.api.java.en.Then;
 import cucumber.api.java.en.When;
 import org.openqa.selenium.*;
+import org.openqa.selenium.interactions.Actions;
 import org.openqa.selenium.support.ui.ExpectedConditions;
 import org.openqa.selenium.support.ui.WebDriverWait;
 
 import java.security.SecureRandom;
-import java.time.Duration;
 import java.util.List;
-import java.util.Map;
 
 import static org.junit.Assert.*;
 
-public class SampleSteps {
+public class ArtisSteps {
     private WebDriver driver;
 
-    public SampleSteps() {
+    public ArtisSteps() {
         this.driver = Hooks.driver;
     }
 
@@ -66,11 +65,22 @@ public class SampleSteps {
         // log into premade user
         driver.get("https://demowebshop.tricentis.com/login");
         driver.findElement(By.id("Email")).clear();
-        driver.findElement(By.id("Email")).sendKeys("artis@test1.lv");
+        driver.findElement(By.id("Email")).sendKeys("artis@test.lv");
         driver.findElement(By.id("Password")).clear();
         driver.findElement(By.id("Password")).sendKeys("testpass");
         driver.findElement(By.cssSelector(".login-button")).click();
     }
+
+//     see if this is already tested by other members, if yes, remove this
+//
+//
+//
+//
+//
+//
+//
+//
+//
 
     @Then("^I should see home page header$")
     public void iShouldSeeHomePageHeader() throws Throwable {
@@ -83,70 +93,6 @@ public class SampleSteps {
         assertEquals("Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.",
                 driver.findElement(By.cssSelector("p")).getText());
     }
-
-    @When("^I enter name: \"([^\"]*)\"$")
-    public void iEnterName(String name) throws Throwable {
-        driver.findElement(By.id("name")).clear();
-        driver.findElement(By.id("name")).sendKeys(name);
-    }
-
-    @And("^I enter age: (\\d+)$")
-    public void iEnterAge(int age) throws Throwable {
-        driver.findElement(By.id("age")).sendKeys(String.valueOf(age));
-    }
-
-    @Given("^I (?:am on|open) age page$")
-    public void iAmOnAgePage() throws Throwable {
-        driver.get("https://kristinek.github.io/site/examples/age");
-    }
-
-    @And("^I click submit age$")
-    public void iClickSubmitAge() throws Throwable {
-        driver.findElement(By.id("submit")).click();
-    }
-
-    @Then("^I see message: \"([^\"]*)\"$")
-    public void iSeeMessage(String message) throws Throwable {
-        assertEquals(message, driver.findElement(By.id("message")).getText());
-    }
-
-    @When("^I enter values:$")
-    public void iEnterValues(Map<String, String> valuesToEnter) throws Throwable {
-        for (Map.Entry<String, String> e : valuesToEnter.entrySet()) {
-            driver.findElement(By.id(e.getKey())).clear();
-            driver.findElement(By.id(e.getKey())).sendKeys(e.getValue());
-            System.out.println("key is " + e.getKey());
-            System.out.println("value is " + e.getValue());
-        }
-    }
-
-    @And("^I should see menu$")
-    public void iShouldSeeMenu() throws Throwable {
-        assertTrue(driver.findElement(By.className("w3-navbar")).isDisplayed());
-    }
-
-    @And("^I click the result checkbox button$")
-    public void iClickTheResultCheckboxButton() throws Throwable {
-        driver.findElement(By.id("result_button_checkbox")).click();
-    }
-
-    @When("^I clicked on checkboxes:$")
-    public void iClickedOnCheckboxes(List<String> values) throws Throwable {
-        for (String value : values) {
-            driver.findElement(By.cssSelector("[value='" + value + "']")).click();
-        }
-    }
-
-    @Then("^message for checkboxes \"([^\"]*)\" is seen$")
-    public void messageForCheckboxesIsSeen(String message) throws Throwable {
-        assertEquals(message, driver.findElement(By.id("result_checkbox")).getText());
-    }
-
-    @Given("^I am on action page$")
-    public void iAmOnActionPage() {
-        driver.get("https://kristinek.github.io/site/examples/actions");
-    }
-
 
     // footer
     @When("^I click footer link: \"([^\"]*)\"$")
@@ -341,7 +287,7 @@ public class SampleSteps {
     public void iSeeProductInShoppingCart(String productName) throws Exception{
         driver.get("https://demowebshop.tricentis.com/cart");
 
-        List<WebElement> cartProducts = driver.findElements(By.cssSelector(".product-name a"));
+        List<WebElement> cartProducts = driver.findElements(By.cssSelector(".product-name"));
         boolean productIsInCart = false;
 
         for (WebElement product : cartProducts) {
@@ -352,4 +298,88 @@ public class SampleSteps {
         }
         assertTrue(productIsInCart);
     }
+
+    @And("^Carousel item rotates$")
+    public void carouselRotatesByItself() throws Exception {
+        WebDriverWait wait = new WebDriverWait(driver, 5);
+        WebElement firstItem = driver.findElement(By.cssSelector(".nivo-caption"));
+        String firstItemText = firstItem.getText();
+
+        try {
+            wait.until(ExpectedConditions.not(ExpectedConditions.textToBe(By.cssSelector(".nivo-caption"), firstItemText)));
+        } catch (TimeoutException e) {
+            // Continue code execution, even if carousel doesn't rotate
+        }
+
+        WebElement secondItem = driver.findElement(By.cssSelector(".nivo-caption"));
+        String secondItemText = secondItem.getText();
+
+        System.out.println("First item: " + firstItemText);
+        System.out.println("Second item: " + secondItemText);
+
+        assertNotEquals(firstItemText, secondItemText);
+    }
+
+    @Then("^Carousel item doesn't rotate$")
+    public void carouselDoesntRotateByItself() throws Exception{
+        WebDriverWait wait = new WebDriverWait(driver, 5);
+        WebElement firstItem = driver.findElement(By.cssSelector(".nivo-caption"));
+        String firstItemText = firstItem.getText();
+
+        try {
+            wait.until(ExpectedConditions.not(ExpectedConditions.textToBe(By.cssSelector(".nivo-caption"), firstItemText)));
+        } catch (TimeoutException e) {
+            // Continue code execution, even if carousel doesn't rotate
+        }
+
+        WebElement secondItem = driver.findElement(By.cssSelector(".nivo-caption"));
+        String secondItemText = secondItem.getText();
+
+        System.out.println("First item: " + firstItemText);
+        System.out.println("Second item: " + secondItemText);
+
+        assertEquals(firstItemText, secondItemText);
+    }
+
+    @When("^I hover cursor over carousel$")
+    public void iHoverCursorOverCarousel() {
+        WebElement carousel = driver.findElement(By.id("nivo-slider"));
+        new Actions(driver).moveToElement(carousel).perform();
+    }
+
+    @When("^I move cursor away from carousel$")
+    public void iMoveCursorAwayFromCarousel() {
+        //moves curser to header (away from carousel)
+        WebElement header = driver.findElement(By.cssSelector(".header"));
+        new Actions(driver).moveToElement(header).perform();
+    }
+
+    String firstActiveItemText;  // stores active carousel item before clicking navigation button
+
+    @And("^I see active carousel item$")
+    public void iSeeActiveCarouselItem() throws Exception{
+        WebElement activeItem = driver.findElement(By.cssSelector(".nivo-caption"));
+        firstActiveItemText = activeItem.getText();
+        Thread.sleep(1000);
+    }
+
+    @When("^I click carousel button: \"([^\"]*)\"$")
+    public void iClickCarouselButton(String button) {
+        //not active, to avoid the "nivo-control active" button
+        WebElement navButton = driver.findElement(By.cssSelector("." + button + ":not(.active)"));
+        navButton.click();
+    }
+
+    @Then("^Carousel item changes$")
+    public void carouselItemChanges() throws Exception{
+        Thread.sleep(1000);
+        WebElement activeItem = driver.findElement(By.cssSelector(".nivo-caption"));
+        String secondActiveItemText = activeItem.getText();
+
+        System.out.println("First active item: " + firstActiveItemText);
+        System.out.println("Second active item: " + secondActiveItemText);
+
+        assertNotEquals(firstActiveItemText, secondActiveItemText);
+    }
+
 }
