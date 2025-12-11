@@ -316,4 +316,40 @@ public class SampleSteps {
         driver.get("https://demowebshop.tricentis.com/casual-belt");
         driver.get("https://demowebshop.tricentis.com/album-3");
     }
+
+    @And("^I see 6 products in featured products section$")
+    public void iSeeSixProductsInFeaturedProductsSection() {
+        List<WebElement> featuredProducts = driver.findElements(By.cssSelector(".product-title"));
+        assertEquals(6, featuredProducts.size());
+    }
+
+    @When("^I click on featured product: \"([^\"]*)\"$")
+    public void iClickOnFeaturedProduct(String productName) {
+        driver.findElement(By.xpath("//*[@class='product-title']/a[text()='"+productName+"']")).click();
+    }
+
+    @When("^I click on add to cart button for \"([^\"]*)\"$")
+    public void iClickOnAddToCartButton(String productName) throws Exception{
+        WebElement productItem = driver.findElement(By.xpath("//div[@class='product-item'][.//a[contains(text(), '"+productName+"')]]"));
+        WebElement addToCartButton = productItem.findElement(By.cssSelector("input.product-box-add-to-cart-button"));
+
+        addToCartButton.click();
+        Thread.sleep(3000);
+    }
+
+    @Then("^I see product \"([^\"]*)\" in shopping cart$")
+    public void iSeeProductInShoppingCart(String productName) throws Exception{
+        driver.get("https://demowebshop.tricentis.com/cart");
+
+        List<WebElement> cartProducts = driver.findElements(By.cssSelector(".product-name a"));
+        boolean productIsInCart = false;
+
+        for (WebElement product : cartProducts) {
+            if (product.getText().equals(productName)) {
+                productIsInCart = true;
+                break;
+            }
+        }
+        assertTrue(productIsInCart);
+    }
 }

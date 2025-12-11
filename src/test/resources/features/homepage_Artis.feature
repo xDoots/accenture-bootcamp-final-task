@@ -54,10 +54,25 @@ Feature: Home page
       | Diamond Pave Earrings | https://demowebshop.tricentis.com/diamond-pave-earrings |
       | $5 Virtual Gift Card  | https://demowebshop.tricentis.com/5-virtual-gift-card   |
 
-    Scenario: recently viewed products capacity
-      Given I visit product page: "https://demowebshop.tricentis.com/fiction"
-      And I see product "Fiction" in recently viewed products on homepage
-      And I see product "Fiction" in recently viewed products page
-      When I visit 4 different product pages
-      Then I don't see product "Fiction" in recently viewed products on homepage
-      And I don't see product "Fiction" in recently viewed products page
+  Scenario: recently viewed products capacity
+    Given I visit product page: "https://demowebshop.tricentis.com/fiction"
+    And I see product "Fiction" in recently viewed products on homepage
+    And I see product "Fiction" in recently viewed products page
+    When I visit 4 different product pages
+    Then I don't see product "Fiction" in recently viewed products on homepage
+    And I don't see product "Fiction" in recently viewed products page
+
+  # Featured products section
+  Scenario: featured products navigation
+    Given I am on the home page
+    And I see 6 products in featured products section
+    When I click on featured product: "$25 Virtual Gift Card"
+    Then I am navigated to correct page: "https://demowebshop.tricentis.com/25-virtual-gift-card"
+
+  # Add to cart button does not add the product to cart, instead navigates to product page
+  @bug
+  Scenario: featured products add to cart
+    Given I am on the home page
+    When I click on add to cart button for "$25 Virtual Gift Card"
+    Then I see product "$25 Virtual Gift Card" in shopping cart
+
