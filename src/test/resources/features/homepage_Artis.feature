@@ -38,6 +38,20 @@ Feature: Home page
     And I click vote button
     Then I see vote results
 
+  Scenario: community poll vote count increases after voting
+    Given I am logged in new user
+    And I am on the home page
+    And I click vote answer: "Excellent"
+    And I click vote button
+    And I see vote results
+    Then I log out user
+    And I am logged in new user
+    And I am on the home page
+    And I click vote answer: "Excellent"
+    And I click vote button
+    Then I see vote results with increased count
+
+
   # Recently viewed products section
   Scenario Outline: product visible in recently viewed products
     When I visit product page: "<producturl>"
@@ -97,7 +111,7 @@ Feature: Home page
     Then Carousel item changes
 
     Examples:
-    | button |
-    | nivo-control |
-    | nivo-prevNav |
-    | nivo-nextNav |
+      | button       |
+      | nivo-control |
+      | nivo-prevNav |
+      | nivo-nextNav |

@@ -71,33 +71,15 @@ public class ArtisSteps {
         driver.findElement(By.cssSelector(".login-button")).click();
     }
 
-//     see if this is already tested by other members, if yes, remove this
-//
-//
-//
-//
-//
-//
-//
-//
-//
-
-    @Then("^I should see home page header$")
-    public void iShouldSeeHomePageHeader() throws Throwable {
-        assertEquals("This is a home page",
-                driver.findElement(By.cssSelector("h1")).getText());
-    }
-
-    @And("^I should see home page description$")
-    public void iShouldSeeHomePageDescription() throws Throwable {
-        assertEquals("Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.",
-                driver.findElement(By.cssSelector("p")).getText());
+    @Then("^I log out user$")
+    public void iLogOutUser() {
+        driver.findElement(By.cssSelector(".ico-logout")).click();
     }
 
     // footer
     @When("^I click footer link: \"([^\"]*)\"$")
     public void iClickFooterLink(String link) throws Throwable {
-        driver.findElement(By.xpath("//div[@class='footer']//a[text()='"+link+"']")).click();
+        driver.findElement(By.xpath("//div[@class='footer']//a[text()='" + link + "']")).click();
     }
 
     @Then("^I am navigated to correct page: \"([^\"]*)\"$")
@@ -176,18 +158,44 @@ public class ArtisSteps {
         assertEquals(expectedMessage, actualMessage.getText());
     }
 
+    String voteCountBefore; //stores vote count
+
     @Then("^I see vote results$")
     public void iSeeVoteResults() {
         WebDriverWait wait = new WebDriverWait(driver, 5);
 
         WebElement voteResults = wait.until(ExpectedConditions.visibilityOfElementLocated(By.cssSelector(".poll-results")));
         assertTrue(voteResults.isDisplayed());
+
+        // finding the vote count for answer: Excellent
+        WebElement excellent = driver.findElement(By.xpath("//li[contains(@class,'answer') and contains(text(),'Excellent')]"));
+        String text = excellent.getText();
+        System.out.println("TEXT IS:" + text);
+        voteCountBefore = text.substring(text.indexOf("(") + 1, text.indexOf(" vote"));
+    }
+
+    @Then("^I see vote results with increased count$")
+    public void iSeeIncreasedVoteCount() {
+        WebDriverWait wait = new WebDriverWait(driver, 5);
+
+        WebElement voteResults = wait.until(ExpectedConditions.visibilityOfElementLocated(By.cssSelector(".poll-results")));
+        assertTrue(voteResults.isDisplayed());
+
+        // finding the vote count for answer: Excellent
+        WebElement excellent = driver.findElement(By.xpath("//li[contains(@class,'answer') and contains(text(),'Excellent')]"));
+        String text = excellent.getText();
+        System.out.println("TEXT IS:" + text);
+        String voteCountAfter = text.substring(text.indexOf("(") + 1, text.indexOf(" vote"));
+
+        assertTrue(Integer.parseInt(voteCountAfter) > Integer.parseInt(voteCountBefore));
+        System.out.println("Vote count before: " + voteCountBefore);
+        System.out.println("Vote count after: " + voteCountAfter);
     }
 
 
     @When("^I click vote answer: \"([^\"]*)\"$")
     public void iClickVoteAnswer(String answer) {
-        driver.findElement(By.xpath("//label[.='"+answer+"']")).click();
+        driver.findElement(By.xpath("//label[.='" + answer + "']")).click();
     }
 
     @When("^I visit product page: \"([^\"]*)\"$")
@@ -271,12 +279,12 @@ public class ArtisSteps {
 
     @When("^I click on featured product: \"([^\"]*)\"$")
     public void iClickOnFeaturedProduct(String productName) {
-        driver.findElement(By.xpath("//*[@class='product-title']/a[text()='"+productName+"']")).click();
+        driver.findElement(By.xpath("//*[@class='product-title']/a[text()='" + productName + "']")).click();
     }
 
     @When("^I click on add to cart button for \"([^\"]*)\"$")
-    public void iClickOnAddToCartButton(String productName) throws Exception{
-        WebElement productItem = driver.findElement(By.xpath("//div[@class='product-item'][.//a[contains(text(), '"+productName+"')]]"));
+    public void iClickOnAddToCartButton(String productName) throws Exception {
+        WebElement productItem = driver.findElement(By.xpath("//div[@class='product-item'][.//a[contains(text(), '" + productName + "')]]"));
         WebElement addToCartButton = productItem.findElement(By.cssSelector("input.product-box-add-to-cart-button"));
 
         addToCartButton.click();
@@ -284,7 +292,7 @@ public class ArtisSteps {
     }
 
     @Then("^I see product \"([^\"]*)\" in shopping cart$")
-    public void iSeeProductInShoppingCart(String productName) throws Exception{
+    public void iSeeProductInShoppingCart(String productName) {
         driver.get("https://demowebshop.tricentis.com/cart");
 
         List<WebElement> cartProducts = driver.findElements(By.cssSelector(".product-name"));
@@ -300,7 +308,7 @@ public class ArtisSteps {
     }
 
     @And("^Carousel item rotates$")
-    public void carouselRotatesByItself() throws Exception {
+    public void carouselRotatesByItself() {
         WebDriverWait wait = new WebDriverWait(driver, 5);
         WebElement firstItem = driver.findElement(By.cssSelector(".nivo-caption"));
         String firstItemText = firstItem.getText();
@@ -321,7 +329,7 @@ public class ArtisSteps {
     }
 
     @Then("^Carousel item doesn't rotate$")
-    public void carouselDoesntRotateByItself() throws Exception{
+    public void carouselDoesntRotateByItself() {
         WebDriverWait wait = new WebDriverWait(driver, 5);
         WebElement firstItem = driver.findElement(By.cssSelector(".nivo-caption"));
         String firstItemText = firstItem.getText();
@@ -357,10 +365,10 @@ public class ArtisSteps {
     String firstActiveItemText;  // stores active carousel item before clicking navigation button
 
     @And("^I see active carousel item$")
-    public void iSeeActiveCarouselItem() throws Exception{
+    public void iSeeActiveCarouselItem() throws Exception {
         WebElement activeItem = driver.findElement(By.cssSelector(".nivo-caption"));
         firstActiveItemText = activeItem.getText();
-        Thread.sleep(1000);
+        //Thread.sleep(1000);
     }
 
     @When("^I click carousel button: \"([^\"]*)\"$")
@@ -371,7 +379,7 @@ public class ArtisSteps {
     }
 
     @Then("^Carousel item changes$")
-    public void carouselItemChanges() throws Exception{
+    public void carouselItemChanges() throws Exception {
         Thread.sleep(1000);
         WebElement activeItem = driver.findElement(By.cssSelector(".nivo-caption"));
         String secondActiveItemText = activeItem.getText();
